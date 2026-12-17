@@ -53,7 +53,7 @@ public class BasicAuthenticationEntryPointCustom extends BasicAuthenticationEntr
         response.addHeader("WWW-Authenticate", "Basic realm='" + getRealmName() + "'");
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         ArrayList<String> errors = new ArrayList<>();
-        errors.add(ex.getLocalizedMessage());
+        errors.add("Unauthorized: Authentication is required to access this resource.");
         ApiStatusResponse apiStatusResponse = new ApiStatusResponse
                 .ApiResponseBuilder()
                 .withSuccess(false)

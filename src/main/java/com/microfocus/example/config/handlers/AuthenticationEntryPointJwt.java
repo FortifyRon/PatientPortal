@@ -52,8 +52,9 @@ public class AuthenticationEntryPointJwt implements AuthenticationEntryPoint {
         //logger.error("Unauthorized error: {}", authException.getMessage());
         //response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Error: Unauthorized");
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        logger.error("Unauthorized error: {}", ex.getLocalizedMessage());
         ArrayList<String> errors = new ArrayList<>();
-        errors.add(ex.getLocalizedMessage());
+        errors.add("Unauthorized: Access is denied due to invalid credentials.");
         ApiStatusResponse apiStatusResponse = new ApiStatusResponse
                 .ApiResponseBuilder()
                 .withSuccess(false)
