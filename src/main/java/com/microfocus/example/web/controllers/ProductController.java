@@ -89,8 +89,10 @@ public class ProductController extends AbstractBaseController {
     public ResponseEntity<String> getKeywordsContent(@Param("keywords") String keywords) {
 
     	String retContent = "Product search using: " + keywords;
-    	
-        return ResponseEntity.ok().body(retContent);
+
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.TEXT_PLAIN)
+                .body(retContent);
     }
 
     @GetMapping("/firstaid")
@@ -152,7 +154,11 @@ public class ProductController extends AbstractBaseController {
 
         log.debug("Using data directory: " + dataDir.getAbsolutePath());
         String fileBasePath = dataDir.getAbsolutePath() + File.separatorChar + productId.toString() + File.separatorChar;
-        Path path = Paths.get(fileBasePath + fileName);
+        Path basePath = Paths.get(fileBasePath).normalize().toAbsolutePath();
+        Path path = basePath.resolve(fileName).normalize().toAbsolutePath();
+        if (!path.startsWith(basePath)) {
+            return ResponseEntity.badRequest().build();
+        }
         try {
             resource = new UrlResource(path.toUri());
         } catch (MalformedURLException e) {

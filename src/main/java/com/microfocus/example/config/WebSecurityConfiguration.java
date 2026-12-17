@@ -145,15 +145,12 @@ public class WebSecurityConfiguration extends WebSecurityConfigurerAdapter {
             if (activeProfile.contains("dev")) {
                 log.info("Running development profile");
                 httpSecurity.csrf().disable();
-                httpSecurity.headers().frameOptions().disable();
                 httpSecurity.cors().disable();
                 httpSecurity.headers().xssProtection().disable();
             }
 
-            /*
-            http.headers()
-           .contentSecurityPolicy("script-src 'self' https://trustedscripts.example.com; object-src https://trustedplugins.example.com; report-uri /csp-report-endpoint/");
-             */
+            httpSecurity.headers()
+                    .contentSecurityPolicy("default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; report-uri /csp-report-endpoint/");
 
             httpSecurity.authorizeRequests()
                     .antMatchers("/",

@@ -98,24 +98,39 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
                 log.debug("No loginReferer; redirecting to users home page");
                 targetUrl = USER_HOME_URL;
             } else {
-                targetUrl = loginReferer;
+                // Validate that the referer belongs to the same host as the current request
+                boolean isSameHost = false;
                 String targetPath = null;
                 try {
-                    targetPath = new URL(targetUrl).getPath();
+                    URL refererUrl = new URL(loginReferer);
+                    String refererHost = refererUrl.getHost();
+                    String requestHost = request.getServerName();
+                    if (refererHost != null && refererHost.equalsIgnoreCase(requestHost)) {
+                        isSameHost = true;
+                        targetPath = refererUrl.getPath();
+                    }
                 } catch (MalformedURLException ex) {
-                    log.error(ex.getLocalizedMessage());
-                }
-                if (targetUrl.contains("?")) targetUrl = targetUrl.substring(0, targetUrl.indexOf("?"));
-                if (targetPath.endsWith("/cart")) {
-                    targetUrl = targetUrl.replace("/cart", "/cart/checkout");
-                } else if (targetPath.endsWith("/login")) {
-                    targetUrl = targetUrl.replace("/login", "/user");
-                } else if (targetPath.endsWith("/register")) {
-                    targetUrl = targetUrl.replace("/register", "/");
-                } else if (targetPath.equals("/")) {
-                    targetUrl = targetUrl + "user";
+                    // Not a full URL — treat as a relative path, which is safe
+                    isSameHost = true;
+                    targetPath = loginReferer;
                 }
 
+                if (!isSameHost) {
+                    log.debug("loginReferer points to external host; redirecting to users home page");
+                    targetUrl = USER_HOME_URL;
+                } else {
+                    targetUrl = loginReferer;
+                    if (targetUrl.contains("?")) targetUrl = targetUrl.substring(0, targetUrl.indexOf("?"));
+                    if (targetPath != null && targetPath.endsWith("/cart")) {
+                        targetUrl = targetUrl.replace("/cart", "/cart/checkout");
+                    } else if (targetPath != null && targetPath.endsWith("/login")) {
+                        targetUrl = targetUrl.replace("/login", "/user");
+                    } else if (targetPath != null && targetPath.endsWith("/register")) {
+                        targetUrl = targetUrl.replace("/register", "/");
+                    } else if (targetPath != null && targetPath.equals("/")) {
+                        targetUrl = targetUrl + "user";
+                    }
+                }
             }
         }
         return targetUrl;
