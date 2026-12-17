@@ -31,7 +31,7 @@ jobs:
           FOD_TENANT: ${{ secrets.FOD_TENANT }}
           FOD_USER: ${{ secrets.FOD_USER }}
           FOD_PASSWORD: ${{ secrets.FOD_PAT }}
-          FOD_RELEASE: RDJ-Test:gh-patientportal-fix-test
+          FOD_RELEASE: RDJ-Test:gh-patport-fix-test
           DO_SCA_SCAN: false
           DO_AVIATOR_AUDIT: true
           DO_AVIATOR_REMEDIATIONS: true
