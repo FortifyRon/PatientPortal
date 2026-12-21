@@ -519,6 +519,7 @@ public class UserController extends AbstractBaseController {
     private String getXMLFileContent(String filename) {
         Path fpath = storageService.load(filename);
         
+        String xmlContent = "";
         DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
         try {
             dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
