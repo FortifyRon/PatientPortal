@@ -140,7 +140,11 @@ public class FileSystemStorageService implements StorageService {
 
     @Override
     public Path load(String filename) {
-        return rootLocation.resolve(filename);
+        Path resolvedPath = rootLocation.resolve(filename).normalize().toAbsolutePath();
+        if (!resolvedPath.startsWith(rootLocation.toAbsolutePath())) {
+            throw new StorageException("Cannot access file outside current directory.");
+        }
+        return resolvedPath;
     }
 
     @Override
@@ -154,12 +158,7 @@ public class FileSystemStorageService implements StorageService {
     @Override
     public Resource loadAsResource(String filename, boolean traverse) {
         try {
-            Path file = null; 
-            if (traverse) {
-            	file = Paths.get(filename);
-            } else { 
-            	file = load(filename);
-            }
+            Path file = load(filename);
             
             Resource resource = new UrlResource(file.toUri());
             if (resource.exists() || resource.isReadable()) {

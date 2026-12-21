@@ -522,8 +522,12 @@ public class UserController extends AbstractBaseController {
         String xmlContent = "";
         DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
         try {
-			dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, false);
-	        DocumentBuilder db = dbf.newDocumentBuilder();
+            dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            dbf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            dbf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+            dbf.setExpandEntityReferences(false);
+            DocumentBuilder db = dbf.newDocumentBuilder();
 	        Document doc = db.parse(fpath.toFile());
 	        try (ByteArrayOutputStream bytesOutStream = new ByteArrayOutputStream()) {
 	        	writeXml(doc, bytesOutStream);
@@ -581,11 +585,14 @@ public class UserController extends AbstractBaseController {
             RedirectAttributes redirectAttributes) {
 
         Path fpath = storageService.load(fileName);
-        
         DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
         try {
-			dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, false);
-	        DocumentBuilder db = dbf.newDocumentBuilder();
+            dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            dbf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            dbf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+            dbf.setExpandEntityReferences(false);
+            DocumentBuilder db = dbf.newDocumentBuilder();
 	        Document doc = db.parse(new InputSource(new StringReader(newXMLContent)));
 	        Path temp = Files.createTempFile("iwa", ".xml");
 	        try (FileOutputStream outStream = new FileOutputStream(temp.toString())) {
@@ -666,14 +673,14 @@ public class UserController extends AbstractBaseController {
 
     @GetMapping("/files/download/unverified")
     public ResponseEntity<?> serveUnverifiedFile(@Param("file") String file) {
-    	
-    	if (Objects.isNull(file) || file.isEmpty()) {
-    		return ResponseEntity.badRequest().build();
-    	}
-    	
-    	Resource rfile = storageService.loadAsResource(file, true);    	
+
+        if (Objects.isNull(file) || file.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        Resource rfile = storageService.loadAsResource(file, false);
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,
-                ContentDisposition.builder("attachment").filename(rfile.getFilename(), StandardCharsets.UTF_8).build().toString()).body(rfile);    	
+                ContentDisposition.builder("attachment").filename(rfile.getFilename(), StandardCharsets.UTF_8).build().toString()).body(rfile);
     }
 
     @GetMapping("/log")

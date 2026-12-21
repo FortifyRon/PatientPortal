@@ -254,8 +254,8 @@
         <!-- Default profile for testing/debugging with Spring Boot DevTools -->
         <profile>
             <id>dev</id>
+
             <activation>
-                <activeByDefault>true</activeByDefault>
             </activation>
             <dependencies>
                 <dependency>
@@ -456,9 +456,8 @@
                 </executions>
                 <configuration>
                     <finalName>${project.artifactId}</finalName>
-                    <!--outputFile>${project.build.directory}/${project.artifactId}.war</outputFile-->
+
                     <profiles>
-                        <profile>dev</profile>
                     </profiles>
                 </configuration>
             </plugin>

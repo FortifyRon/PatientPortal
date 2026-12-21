@@ -103,15 +103,18 @@ public class UrlAuthenticationSuccessHandler implements AuthenticationSuccessHan
         } else if (isUser) {
             log.debug("targetPath=" + targetPath);
             log.debug("targetUrl=" + targetUrl);
-            if (targetUrl.contains("?")) targetUrl = targetUrl.substring(0, targetUrl.indexOf("?"));
-            if (targetPath.endsWith("/cart")) {
-                targetUrl = targetUrl.replace("/cart", "/cart/checkout");
-            } else if (targetPath.endsWith("/login")) {
-                targetUrl = targetUrl.replace("/login", "/user");
-            } else if (targetPath.endsWith("/register")) {
-                targetUrl = targetUrl.replace("/register", "/");
-            } else if (targetPath.equals("/")) {
-                targetUrl = targetUrl + "user";
+            // Use only the path to prevent open redirect via user-supplied base URL
+            String safePath = targetPath;
+            if (safePath.endsWith("/cart")) {
+                targetUrl = "/cart/checkout";
+            } else if (safePath.endsWith("/login")) {
+                targetUrl = "/user";
+            } else if (safePath.endsWith("/register")) {
+                targetUrl = "/";
+            } else if (safePath.equals("/")) {
+                targetUrl = "/user";
+            } else {
+                targetUrl = safePath;
             }
             // else use referring URL
         } else {
